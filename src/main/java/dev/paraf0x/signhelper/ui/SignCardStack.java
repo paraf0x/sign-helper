@@ -19,8 +19,8 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * A scrolling stack of overlapping sign cards, each in the wood of the sign it came from. Hovering a card pulls
  * it out sideways and pushes the cards below it down over 220 ms; leaving the stack slides it back. Only the open card
- * has buttons: star (all cards) and brush (saved cards). A click on the open card inserts the sign, a click on one
- * of its lines inserts that line. Cards with {@code {name}} placeholders ask for the values first.
+ * has buttons: star (all cards), brush (saved cards) and insert-all (all cards). A click on a line of the open card
+ * inserts that line, a click on the insert-all button or on the card padding inserts the whole sign. Cards with {@code {name}} placeholders ask for the values first.
  */
 public final class SignCardStack extends AbstractWidget {
     private static final int TITLE_H = 12;
@@ -100,6 +100,12 @@ public final class SignCardStack extends AbstractWidget {
         return new Rect(cardX + cardW() + BTN_GAP, cardTop + 3 + BTN + BTN_GAP, BTN, BTN);
     }
 
+    /** Third slot on saved cards, second slot on recent cards, so it never overlaps star or brush. */
+    private Rect insertRect(int cardX, int cardTop) {
+        int slot = savedStack ? 2 : 1;
+        return new Rect(cardX + cardW() + BTN_GAP, cardTop + 3 + slot * (BTN + BTN_GAP), BTN, BTN);
+    }
+
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         List<SignEntry> list = source.get();
@@ -163,6 +169,15 @@ public final class SignCardStack extends AbstractWidget {
         g.text(font, glyph, star.x() + (BTN - font.width(glyph)) / 2, star.y() + (BTN - font.lineHeight) / 2 + 1,
             Theme.fade(starColor, o));
         if (overStar && o > 0.9f) g.setTooltipForNextFrame(font, Component.literal(saved ? "Remove from saved" : "Save sign"), mx, my);
+        Rect all = insertRect(cx, cy);
+        boolean overAll = all.contains(mx, my);
+        g.fill(all.x(), all.y(), all.right(), all.bottom(), Theme.fade(overAll ? Theme.BUTTON_HOVER : Theme.BUTTON, o));
+        int allInk = Theme.fade(overAll ? Theme.TEXT : Theme.TEXT_DIM, o);
+        // Down arrow onto a bar: stem, three-step head, accent bar.
+        g.fill(all.x() + 6, all.y() + 2, all.x() + 8, all.y() + 7, allInk);
+        for (int k = 0; k < 4; k++) g.fill(all.x() + 3 + k, all.y() + 6 + k, all.x() + 11 - k, all.y() + 7 + k, allInk);
+        g.fill(all.x() + 3, all.y() + 11, all.x() + 11, all.y() + 12, Theme.fade(Theme.ACCENT, o));
+        if (overAll && o > 0.9f) g.setTooltipForNextFrame(font, Component.literal("Insert whole sign"), mx, my);
         if (!savedStack) return;
         Rect brush = brushRect(cx, cy);
         boolean overBrush = brush.contains(mx, my);
@@ -216,6 +231,11 @@ public final class SignCardStack extends AbstractWidget {
                 var h = SignHelperClient.history();
                 if (h.isSaved(e)) h.unsave(e);
                 else h.save(e);
+                click();
+                return;
+            }
+            if (insertRect(cx, cy).contains(mx, my)) {
+                insertAll(e);
                 click();
                 return;
             }

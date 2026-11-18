@@ -154,6 +154,26 @@ public final class GameTestEntry implements FabricClientGameTest {
         check("click on a card inserts all four lines", Arrays.asList(messages()).equals(saved0.lines()),
             Arrays.toString(messages()));
 
+        // Insert-all button on a saved card with four non-empty lines: fills every editor line.
+        List<SignEntry> savedList = h.saved();
+        int full = -1;
+        for (int i = 0; i < Math.min(savedList.size(), 8) && full < 0; i++) {
+            SignEntry c = savedList.get(i);
+            if (c.lines().stream().noneMatch(String::isBlank) && !dev.paraf0x.signhelper.edit.Templates.isTemplate(c)) full = i;
+        }
+        check("seed has a full non-template saved card", full >= 0, "none in the first 8");
+        if (full >= 0) {
+            SignEntry fullCard = savedList.get(full);
+            pull("Saved", full);
+            int[] all = insertAllButton("Saved", full);
+            hover(all[0], all[1]);
+            shotKeepMouse("insert-all");
+            click(all[0], all[1]);
+            ctx.waitTicks(3);
+            check("insert-all button fills all four lines", Arrays.asList(messages()).equals(fullCard.lines()),
+                Arrays.toString(messages()) + " vs " + fullCard.lines());
+        }
+
         // Template card (Potion Bar, line 3 is {owner}): the dialog opens, an outside click closes it without passing through.
         String[] beforeOutside = messages();
         pull("Saved", 3);
@@ -354,7 +374,7 @@ public final class GameTestEntry implements FabricClientGameTest {
         String[] colors = {"&1", "&2", "&3", "&4", "&5", "&6", "&9", "&a", "&b", "&c", "&d", "&e", "&3", "&5"};
         for (int i = 0; i < names.length; i++) {
             h.save(new SignEntry(List.of(colors[i] + "&l" + names[i], "&aB " + (i + 1) * 8 + " &7: &cS " + (i + 1) * 4,
-                i == 3 ? "&8{owner}" : i % 2 == 0 ? "&7Ask the owner" : "", ""), woods[i % woods.length], i % 5 == 4));
+                i == 3 ? "&8{owner}" : i % 2 == 0 ? "&7Ask the owner" : "", i == 2 ? "&8Open daily" : ""), woods[i % woods.length], i % 5 == 4));
         }
         check("seed has 3 recent and 14 saved", h.recent().size() == 3 && h.saved().size() == 14,
             h.recent().size() + "/" + h.saved().size());
@@ -433,6 +453,12 @@ public final class GameTestEntry implements FabricClientGameTest {
     private int[] brush(String title, int idx) {
         int cw = Math.clamp(list(title)[2] - 9 - 14 - 2, 40, 104);
         return new int[] {list(title)[0] + 9 + cw + 2 + 7, cardTop(title, idx) + 3 + 14 + 2 + 7};
+    }
+
+    private int[] insertAllButton(String title, int idx) {
+        int cw = Math.clamp(list(title)[2] - 9 - 14 - 2, 40, 104);
+        int slot = title.equals("Saved") ? 2 : 1;
+        return new int[] {list(title)[0] + 9 + cw + 2 + 7, cardTop(title, idx) + 3 + slot * 16 + 7};
     }
 
     private Object screenField(Minecraft mc, String name) {
