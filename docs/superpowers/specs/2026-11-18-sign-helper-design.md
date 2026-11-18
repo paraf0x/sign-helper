@@ -65,3 +65,31 @@ Layout change after the first screenshots (2026-11-18): both lists move to the l
 ## Left to the builder
 
 - Exact panel sizes and how the layout shrinks on small GUI scales and narrow windows, as long as nothing overlaps the editor or Big Sign Writer widgets.
+
+# Version 0.2.0
+
+Approved in conversation with Maksym on 2026-11-18. Mockup: claude.ai artifact "Sign Helper UI-Richtungen", board "B2 · Kartei".
+
+## New features
+
+1. **Paste.** A toolbar button splits clipboard text on line breaks and fills the sign from the cursor line downward. A line that is too wide is not inserted; it flashes red (same rule as other inserts).
+2. **Width bar.** A thin bar right of each editor line shows used width against the sign's max line width, raw text with codes counted. Green below 80 %, amber from 80 %, red from 95 %.
+3. **Templates.** A saved entry containing `{name}` placeholders is a template; no separate list. Clicking it opens a small dialog with one text field per distinct placeholder name (same name, same value). Enter or the insert button fills them in; Esc closes the dialog without changes.
+4. **Style transfer (logic C).** A brush button on a saved card applies that card's style to the open sign. Per line: strip all codes from the target line; if the stripped source line and target line have the same number of space-separated words, give word n the codes that preceded word n in the source; otherwise put the source line's leading codes at the start of the target line. Source lines beyond the target's non-empty lines are ignored.
+5. **Remove style.** A toolbar button removes all `&` codes from the whole sign, or only from the selection when there is one. Before removing, the current sign is recorded in Recent so a misclick is recoverable.
+6. **Emojis.** A toolbar button opens a grid of single characters that 26.3's default font renders as a glyph. A click inserts the character at the cursor. The candidate list is filtered at runtime: characters the font has no glyph for are dropped.
+
+## Look: "Kartei" (card index)
+
+- Both lists are stacks of real-looking signs, drawn in the wood type of the sign they were written on (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped). Hanging signs show as hanging-sign cards.
+- Cards overlap; each shows its first line. Hovering a card pulls it out sideways over 220 ms (ease-out); the cards below move down so it is fully visible. Leaving it slides it back.
+- Only the pulled-out card shows buttons: star (save / unsave) and, on saved cards, brush (style transfer). No other per-card chrome, no badges, no borders.
+- Click on the pulled-out card inserts the whole sign; click on one of its lines inserts that line.
+- One dark backdrop behind both stacks on the left; search is a single underlined text field above the Saved stack. Recent at the far left, Saved next to it (layout from 0.1.0 stays).
+- Toolbar: one row of 16 swatches, one row of small buttons (B I U S K R, remove style, paste, emoji). No boxes around groups.
+- Preview: just the large sign on the right, no frame.
+- Font: the game font (the mockup's Monocraft only approximates it).
+
+## Data change
+
+Entries store the wood type and whether the sign was a hanging sign. Storage format version 2: each row is `{"lines": [4 strings], "wood": "<WoodType name>", "hanging": bool}`. Version 1 files load with wood `oak`, hanging `false`. Duplicate detection stays by line content; a re-recorded sign takes the newer wood type.
