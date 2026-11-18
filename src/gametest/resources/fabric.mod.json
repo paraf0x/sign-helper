@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sign_helper_gametest",
+  "version": "1.0.0",
+  "name": "Sign Helper Gametests",
+  "description": "Client gametests. Never shipped.",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.paraf0x.signhelper.gametest.GameTestEntry"]
+  },
+  "depends": {
+    "sign-helper": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

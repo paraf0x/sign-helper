@@ -1,0 +1,5 @@
+.superpowers/
+build/
+.gradle/
+run/
+libs-dev/
