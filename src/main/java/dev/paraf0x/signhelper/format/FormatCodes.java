@@ -45,6 +45,25 @@ public final class FormatCodes {
         return ChatFormatting.getByCode(Character.toLowerCase(c));
     }
 
+    /** True if {@code c} is a code letter after {@code &}. */
+    public static boolean isCode(char c) {
+        return lookup(c) != null;
+    }
+
+    /** The run of known codes at the start of {@code raw}, as typed. */
+    public static String leadingCodes(String raw) {
+        int i = 0;
+        while (i + 1 < raw.length() && raw.charAt(i) == '&' && isCode(raw.charAt(i + 1))) i += 2;
+        return raw.substring(0, i);
+    }
+
+    /** The run of known codes at the end of {@code raw}, as typed. */
+    public static String trailingCodes(String raw) {
+        int i = raw.length();
+        while (i >= 2 && raw.charAt(i - 2) == '&' && isCode(raw.charAt(i - 1))) i -= 2;
+        return raw.substring(i);
+    }
+
     /** Removes all known codes. A lone {@code &} or an unknown code stays as typed. */
     public static String strip(String raw) {
         StringBuilder out = new StringBuilder(raw.length());

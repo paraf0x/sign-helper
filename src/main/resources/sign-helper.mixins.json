@@ -6,7 +6,8 @@
   "mixins": [],
   "client": [
     "AbstractSignEditScreenMixin",
-    "SignEditScreenAccessor"
+    "SignEditScreenAccessor",
+    "FontAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -20,13 +20,20 @@ public final class Layout {
     public static final int TOOLBAR_CELL_H = 14;
     public static final int TOOLBAR_ROW_GAP = 2;
     public static final int MIN_CELL_W = 12;
+    /** B I U S K R, remove style, paste, emoji. */
+    public static final int TOOLBAR_BUTTONS = 9;
+    /** Width bar right of an editor line: gap to the editor, width, height. */
+    public static final int BAR_GAP = 3;
+    public static final int BAR_W = 12;
+    public static final int BAR_H = 2;
     private static final int MIN_LIST_H = 50;
     /** Narrowest shared list column when the screen is too small for MIN_LIST. */
     private static final int MIN_COLUMN = 40;
 
     private Layout() {}
 
-    public record Result(Rect saved, Rect preview, Rect recent, Rect toolbar, Rect copyButton) {}
+    /** {@code backdrop} is the dark panel behind both stacks: full screen height, never over the editor or the title. */
+    public record Result(Rect saved, Rect preview, Rect recent, Rect toolbar, Rect copyButton, Rect backdrop) {}
 
     public static Result compute(int screenW, int screenH, Rect editor, List<Rect> reserved) {
         return compute(screenW, screenH, editor, reserved, new Rect(0, 0, 0, 0));
@@ -77,7 +84,7 @@ public final class Layout {
             recent = new Rect(savedColumn.x(), saved.bottom() + GAP, savedColumn.w(), rest - savedH);
         }
 
-        int rx0 = editor.right() + GAP;
+        int rx0 = editor.right() + BAR_GAP + BAR_W + GAP;
 
         // Toolbar: under the editor, else between the editor and the preview (the preview shifts right), else
         // above the title, above the editor, last resort clamped on screen. The preview never moves down.
@@ -100,7 +107,7 @@ public final class Layout {
         // Preview right of the editor (right of the toolbar when that sits beside), same aspect, up to 3x the
         // editor size, the largest that fits.
         int px = toolbar == beside ? toolbar.right() + GAP : rx0;
-        Rect preview = new Rect(px, editor.y(), 0, 0);
+        Rect preview = new Rect(Math.min(px, screenW), editor.y(), 0, 0);
         int maxW = Math.min(rightLimit - px, editor.w() * 3);
         int minW = Math.max(24, editor.w() / 2);
         for (int pw = maxW; pw >= minW; pw--) {
@@ -111,18 +118,33 @@ public final class Layout {
             }
         }
 
-        return new Result(saved, preview, recent, toolbar, copy);
+        // Backdrop: full screen height from the screen edge to just before the editor. Widgets in that strip
+        // (Done, other mods) draw above it, so it is never cut.
+        int bx0 = Math.max(0, Math.min(recent.x(), saved.x()) - EDGE);
+        int bx1 = leftEnd + EDGE;
+        Rect backdrop = new Rect(bx0, 0, Math.max(0, bx1 - bx0), screenH);
+
+        return new Result(saved, preview, recent, toolbar, copy, backdrop);
     }
 
-    /** Columns of the toolbar for a given width. Shared with FormatToolbar. */
+    /** Swatch columns of the toolbar for a given width. Shared with FormatToolbar. */
     public static int toolbarCols(int w) {
         if (w >= TOOLBAR_WIDE_MIN) return 16;
-        return Math.clamp(w / MIN_CELL_W, 4, 8);
+        return Math.clamp(w / 11, 4, 8);
     }
 
-    /** Colors in rows of toolbarCols(w), plus one row of style buttons. */
+    /** Button columns: as few rows as the width allows, filled evenly (94 px gives 5 + 4). */
+    public static int toolbarButtonCols(int w) {
+        int max = Math.clamp(w / 14, 3, TOOLBAR_BUTTONS);
+        int rows = (TOOLBAR_BUTTONS + max - 1) / max;
+        return (TOOLBAR_BUTTONS + rows - 1) / rows;
+    }
+
+    /** One swatch block in rows of toolbarCols(w), then the button rows. */
     public static int toolbarHeight(int w) {
-        int rows = (16 + toolbarCols(w) - 1) / toolbarCols(w) + 1;
+        int swatchRows = (16 + toolbarCols(w) - 1) / toolbarCols(w);
+        int buttonRows = (TOOLBAR_BUTTONS + toolbarButtonCols(w) - 1) / toolbarButtonCols(w);
+        int rows = swatchRows + buttonRows;
         return rows * TOOLBAR_CELL_H + (rows - 1) * TOOLBAR_ROW_GAP;
     }
 

@@ -1,5 +1,6 @@
 package dev.paraf0x.signhelper.ui;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -152,5 +153,47 @@ class LayoutTest {
             assertFalse(p.overlaps(bar) || p.overlaps(done) || p.overlaps(editor) || p.overlaps(title), p.toString());
         }
         assertNoMutualOverlap(r);
+    }
+
+    @Test
+    void widthBarsKeepTheirStripRightOfTheEditorFree() {
+        Rect editor = new Rect(273, 66, 94, 101);
+        var r = Layout.compute(640, 360, editor, List.of(), new Rect(270, 40, 100, 9));
+        assertTrue(r.preview().x() >= editor.right() + Layout.BAR_GAP + Layout.BAR_W, "preview: " + r.preview());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"640,360", "427,240", "320,180"})
+    void backdropCoversBothListsAndStaysOffTheEditor(int w, int h) {
+        Rect editor = new Rect(w / 2 - 47, 66, 94, 101);
+        Rect title = new Rect(w / 2 - 50, 40, 100, 9);
+        var r = Layout.compute(w, h, editor, List.of(), title);
+        Rect b = r.backdrop();
+        assertFalse(b.overlaps(editor), b + " overlaps editor");
+        assertFalse(b.overlaps(title), b + " overlaps title");
+        for (Rect p : List.of(r.saved(), r.recent(), r.copyButton())) {
+            assertTrue(p.x() >= b.x() && p.right() <= b.right() && p.y() >= b.y() && p.bottom() <= b.bottom(),
+                p + " outside backdrop " + b);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"640,360", "427,240", "320,180"})
+    void backdropRunsFullHeightEvenWithWidgetsInTheStrip(int w, int h) {
+        Rect editor = new Rect(w / 2 - 47, 66, 94, 101);
+        Rect done = new Rect(w / 2 - 100, h * 13 / 20, 200, 20);
+        Rect bsw = new Rect(60, 200, 80, 20);
+        var r = Layout.compute(w, h, editor, List.of(done, bsw), new Rect(w / 2 - 50, 40, 100, 9));
+        assertEquals(0, r.backdrop().y());
+        assertEquals(h, r.backdrop().bottom());
+        assertFalse(r.backdrop().overlaps(editor));
+    }
+
+    @Test
+    void toolbarFitsNineButtonsAndSixteenSwatchesAtEditorWidth() {
+        assertTrue(Layout.toolbarCols(94) * ((16 + Layout.toolbarCols(94) - 1) / Layout.toolbarCols(94)) >= 16);
+        assertTrue(Layout.toolbarButtonCols(94) * 2 >= Layout.TOOLBAR_BUTTONS && Layout.toolbarButtonCols(94) <= 5);
+        assertTrue(Layout.toolbarButtonCols(200) == 9);
+        assertTrue(Layout.toolbarHeight(94) > Layout.toolbarHeight(200));
     }
 }

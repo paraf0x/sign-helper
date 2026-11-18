@@ -32,6 +32,22 @@ class HistoryTest {
         assertTrue(h.isSaved(a));
         assertEquals(List.of(a), h.saved());
     }
+    @Test void reRecordTakesNewerWood() {
+        h.recordFinished(new SignEntry(List.of("A", "", "", ""), "oak", false));
+        h.recordFinished(e("B"));
+        h.recordFinished(new SignEntry(List.of("A", "", "", ""), "cherry", true));
+        assertEquals(2, h.recent().size());
+        assertEquals("cherry", h.recent().get(0).wood());
+        assertTrue(h.recent().get(0).hanging());
+        assertEquals("A", h.recent().get(0).lines().get(0));
+    }
+    @Test void saveTwiceDifferentWoodStoresOnce() {
+        h.save(new SignEntry(List.of("A", "", "", ""), "oak", false));
+        h.save(new SignEntry(List.of("A", "", "", ""), "birch", true));
+        assertEquals(1, h.saved().size());
+        assertEquals("oak", h.saved().get(0).wood());
+        assertTrue(h.isSaved(new SignEntry(List.of("A", "", "", ""), "warped", false)));
+    }
     @Test void saveTwiceStoresOnce() { h.save(a); h.save(a); assertEquals(1, h.saved().size()); }
     @Test void unsaveRemoves() { h.save(a); h.unsave(a); assertFalse(h.isSaved(a)); }
     @Test void searchUsesStrippedTextIgnoringCase() {
