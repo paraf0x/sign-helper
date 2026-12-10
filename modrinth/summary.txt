@@ -1,0 +1,1 @@
+Client-side sign editor helper: color code palette, live preview, recent and saved signs, templates.

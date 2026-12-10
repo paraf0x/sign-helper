@@ -1,0 +1,4 @@
+editor-overview.png | Sign editor | Color swatches, style buttons, live preview and the Recent and Saved card stacks around the vanilla editor.
+insert-whole-sign.png | Insert whole sign | Hovering a saved card slides it out with save, style transfer and insert buttons.
+template-dialog.png | Templates | A saved sign with {name} placeholders opens a small dialog with one field per name.
+insert-after.png | Filled sign | The sign after inserting a saved card, with width bars right of each line.

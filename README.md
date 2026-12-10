@@ -1,4 +1,4 @@
-# Sign Helper
+# paraf0x Signs
 
 Client-only Fabric mod for Minecraft 26.3. It adds panels to the sign editor screen and does nothing
 outside it: no keybindings, no HUD, no changes to the world.
@@ -64,7 +64,7 @@ Codes are case-insensitive: `&A` equals `&a`. Hex colors are not supported.
 
 ## Big Sign Writer
 
-Tested with Big Sign Writer 3.1.1+26.3. Both mods add widgets to the same editor. Sign Helper reads the
+Tested with Big Sign Writer 3.1.1+26.3. Both mods add widgets to the same editor. paraf0x Signs reads the
 rectangles of the widgets that are already on the screen and places its panels around them, so they
 do not overlap. Typing and the Big Sign Writer controls keep working.
 
